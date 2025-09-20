@@ -1,59 +1,101 @@
-# AngularDockerCompose
+Angular App with Docker Compose
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 20.3.1.
+A sample Angular application containerized using Docker and orchestrated with Docker Compose. This setup allows you to run the app without installing Node.js or Angular CLI locally.
 
-## Development server
+Features
 
-To start a local development server, run:
+Runs Angular in a containerized environment
 
-```bash
-ng serve
-```
+Easy setup using Docker Compose
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Live reloading during development
 
-## Code scaffolding
+Ready for production build
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+Prerequisites
 
-```bash
-ng generate component component-name
-```
+Docker
+ installed
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Docker Compose
+ installed
 
-```bash
-ng generate --help
-```
+Project Structure
+angular-docker-app/
+│
+├── Dockerfile
+├── docker-compose.yml
+├── package.json
+├── angular.json
+├── src/
+│   └── app/
+└── README.md
 
-## Building
+Setup Instructions
+1. Clone the repository
+git clone <repository_url>
+cd angular-docker-app
 
-To build the project run:
+2. Build the Docker image
+docker-compose build
 
-```bash
-ng build
-```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+This command builds the Angular app Docker image.
 
-## Running unit tests
+3. Run the Angular app
+docker-compose up
 
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
 
-```bash
-ng test
-```
+The app will be available at http://localhost:4200
+.
 
-## Running end-to-end tests
+Any changes in the src/ folder will automatically reload the app in the container.
 
-For end-to-end (e2e) testing, run:
+4. Stop the app
+docker-compose down
 
-```bash
-ng e2e
-```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+This stops and removes the containers created by Docker Compose.
 
-## Additional Resources
+Dockerfile Example
+# Use official Node image
+FROM node:20-alpine
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+# Set working directory
+WORKDIR /app
+
+# Copy package.json and install dependencies
+COPY package*.json ./
+RUN npm install
+
+# Copy the rest of the app
+COPY . .
+
+# Expose port for Angular
+EXPOSE 4200
+
+# Start Angular app
+CMD ["ng", "serve", "--host", "0.0.0.0"]
+
+docker-compose.yml Example
+version: "3.9"
+services:
+  angular-app:
+    build: .
+    ports:
+      - "4200:4200"
+    volumes:
+      - .:/app
+      - /app/node_modules
+    command: ng serve --host 0.0.0.0 --poll 2000
+
+
+volumes ensures live reloading works with your local files.
+
+--poll 2000 is optional but helps Angular detect file changes inside Docker on some OS.
+
+Notes
+
+Make sure you have Angular CLI installed globally if you want to run commands outside Docker.
+
+This setup is ideal for development. For production, consider building the app and serving it with a lightweight web server like Nginx.
